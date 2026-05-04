@@ -1,0 +1,42 @@
+{
+  "categorias": [
+    { "id": 1, "nombre": "Académico", "color": "#1F4E79", "icono": "📚" },
+    { "id": 2, "nombre": "Social", "color": "#70AD47", "icono": "🎉" },
+    { "id": 3, "nombre": "Institucional", "color": "#FFC000", "icono": "🏛️" },
+    { "id": 4, "nombre": "Urgente", "color": "#C00000", "icono": "⚠️" }
+  ],
+  "novedades": [
+    {
+      "id": 1,
+      "titulo": "Inscripción a materias del 2do cuatrimestre",
+      "contenido": "Se encuentra abierta la inscripción a materias del segundo cuatrimestre. Recordá tener al día tu situación académica.",
+      "categoria_id": 3,
+      "fecha": "2025-07-15T10:00:00",
+      "destacada": true
+    },
+    {
+      "id": 2,
+      "titulo": "Parcial de Técnicas de Programación",
+      "contenido": "Recordamos que el parcial será el próximo jueves en el aula 3. Temas: HTML, CSS y JavaScript básico.",
+      "categoria_id": 1,
+      "fecha": "2025-05-10T14:30:00",
+      "destacada": false
+    },
+    {
+      "id": 3,
+      "titulo": "Fiesta de fin de año del instituto",
+      "contenido": "Los invitamos a celebrar juntos el cierre del año. Habrá música, comida y sorteos. ¡No se lo pierdan!",
+      "categoria_id": 2,
+      "fecha": "2025-12-05T20:00:00",
+      "destacada": true
+    },
+    {
+      "id": 4,
+      "titulo": "URGENTE: Cambio de aula",
+      "contenido": "La clase de Estadística del día viernes se traslada al aula 7 por refacciones en el edificio principal.",
+      "categoria_id": 4,
+      "fecha": "2025-05-08T08:00:00",
+      "destacada": true
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carreras - Centro de Estudiantes</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .page-title { font-size: 24px; font-weight: 700; color: #1F4E79; margin-bottom: 4px; }
+    .page-subtitle { color: #718096; margin-bottom: 28px; }
+    .carreras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .carrera-card { background: white; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; display: flex; flex-direction: column; }
+    .carrera-banner { height: 6px; }
+    .carrera-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .carrera-tipo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .carrera-titulo { font-size: 17px; font-weight: 700; color: #1A202C; margin-bottom: 10px; line-height: 1.4; }
+    .carrera-duracion { display: inline-flex; align-items: center; gap: 6px; background: #F7FAFC; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #4A5568; margin-bottom: 16px; }
+    .carrera-desc { font-size: 13px; color: #718096; line-height: 1.6; margin-bottom: 18px; flex: 1; }
+    .badge-inscripto { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #F0FFF4; color: #276749; margin-bottom: 12px; }
+    .btn-inscribir { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: auto; }
+    .btn-disponible { background: #1F4E79; color: white; }
+    .btn-disponible:hover { background: #2E75B6; }
+    .btn-ya { background: #70AD47; color: white; cursor: default; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+    .modal-bg.on { display: flex; }
+    .modal { background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 440px; }
+    .modal h3 { font-size: 18px; font-weight: 700; color: #1F4E79; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: #718096; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4A5568; margin-bottom: 5px; }
+    .form-group input { width: 100%; padding: 10px 13px; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; box-sizing: border-box; }
+    .form-group input:focus { border-color: #2E75B6; }
+    .form-group input:disabled { background: #F7FAFC; color: #718096; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-ok { flex: 1; padding: 12px; background: #1F4E79; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-no { flex: 1; padding: 12px; background: #EDF2F7; color: #333; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    .exito-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+    .exito-bg.on { display: flex; }
+    .exito { background: white; border-radius: 16px; padding: 36px; width: 90%; max-width: 380px; text-align: center; }
+    .exito-icon { font-size: 56px; margin-bottom: 14px; }
+    .exito h3 { font-size: 20px; font-weight: 700; color: #276749; margin-bottom: 8px; }
+    .exito p { font-size: 14px; color: #718096; margin-bottom: 24px; line-height: 1.5; }
+    .btn-cerrar { padding: 12px 32px; background: #70AD47; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="../index.html">Inicio</a>
+      <a href="novedades.html">Novedades</a>
+      <a href="calendario.html">Calendario</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="carreras.html" class="active">Carreras</a>
+      <a href="perfil.html">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">📚 Carreras del Instituto</h1>
+    <p class="page-subtitle">Conocé la oferta académica del Instituto N°57 e inscribite</p>
+    <div class="carreras-grid" id="lista-carreras"></div>
+  </div>
+
+  <!-- MODAL INSCRIPCION -->
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3>Inscripcion a carrera</h3>
+      <p class="modal-sub" id="modal-carrera-nombre"></p>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="form-nombre">
+      </div>
+      <div class="form-group">
+        <label>DNI</label>
+        <input type="text" id="form-dni">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="form-email">
+      </div>
+      <div class="form-group">
+        <label>Telefono</label>
+        <input type="text" id="form-tel" placeholder="Ej: 2241-123456">
+      </div>
+      <div class="modal-btns">
+        <button class="btn-no" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-ok" onclick="confirmarInscripcion()">Inscribirme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXITO -->
+  <div class="exito-bg" id="modal-exito">
+    <div class="exito">
+      <div class="exito-icon">🎓</div>
+      <h3>Inscripcion enviada</h3>
+      <p id="exito-texto"></p>
+      <button class="btn-cerrar" onclick="cerrarExito()">Aceptar</button>
+    </div>
+  </div>
+
+  <script>
+    var CARRERAS = [
+      { id:1, titulo:'Profesorado de Educacion Inicial', tipo:'Profesorado', duracion:'4 años', color:'#9B59B6', icono:'👶', desc:'Forma docentes capacitados para acompañar el desarrollo integral de niños en la primera infancia, con solida formacion pedagogica y didactica.' },
+      { id:2, titulo:'Curso de Formacion Basica en Ingles', tipo:'Curso', duracion:'1 año', color:'#E67E22', icono:'🇬🇧', desc:'Introduccion al idioma ingles con enfasis en comunicacion oral y escrita. Ideal para quienes desean iniciarse en el aprendizaje del idioma.' },
+      { id:3, titulo:'Tecnicatura Superior en Enfermeria', tipo:'Tecnicatura', duracion:'3 años', color:'#E74C3C', icono:'🏥', desc:'Formacion de tecnicos en enfermeria con capacidades para la atencion y cuidado de pacientes en distintos ambitos de la salud.' },
+      { id:4, titulo:'Tecnicatura Superior en Ciencia de Datos e Inteligencia Artificial', tipo:'Tecnicatura', duracion:'3 años', color:'#1F4E79', icono:'🤖', desc:'Carrera orientada al analisis de datos, machine learning e inteligencia artificial. Alta demanda en el mercado laboral actual.' },
+      { id:5, titulo:'Tecnicatura Superior en Acompañamiento Terapeutico', tipo:'Tecnicatura', duracion:'3 años', color:'#70AD47', icono:'🤝', desc:'Formacion de profesionales que brindan apoyo y acompañamiento a personas con distintas necesidades en el ambito de la salud mental.' },
+      { id:6, titulo:'Tecnicatura Superior en Administracion Financiera', tipo:'Tecnicatura', duracion:'3 años', color:'#FFC000', icono:'💰', desc:'Carrera orientada a la gestion financiera, contabilidad y administracion de recursos en organizaciones publicas y privadas.' }
+    ];
+
+    var carreraSelId = null;
+
+    function getInscriptos() {
+      return JSON.parse(localStorage.getItem('carreras_inscriptas') || '[]');
+    }
+
+    function estaInscripto(id) {
+      return getInscriptos().indexOf(id) !== -1;
+    }
+
+    function renderCarreras() {
+      var html = '';
+      for (var i = 0; i < CARRERAS.length; i++) {
+        var c = CARRERAS[i];
+        var inscripto = estaInscripto(c.id);
+        var btnHtml = inscripto
+          ? '<button class="btn-inscribir btn-ya">Ya estas inscripto</button>'
+          : '<button class="btn-inscribir btn-disponible" onclick="abrirModal(' + c.id + ')">Inscribirme a esta carrera</button>';
+        var badgeHtml = inscripto ? '<div><span class="badge-inscripto">Inscripto</span></div>' : '';
+
+        html += '<div class="carrera-card">';
+        html += '<div class="carrera-banner" style="background:' + c.color + '"></div>';
+        html += '<div class="carrera-body">';
+        html += '<div class="carrera-tipo" style="color:' + c.color + '">' + c.icono + ' ' + c.tipo + '</div>';
+        html += '<div class="carrera-titulo">' + c.titulo + '</div>';
+        html += '<div class="carrera-duracion">🕐 Duracion: ' + c.duracion + '</div>';
+        html += '<div class="carrera-desc">' + c.desc + '</div>';
+        html += badgeHtml;
+        html += btnHtml;
+        html += '</div></div>';
+      }
+      document.getElementById('lista-carreras').innerHTML = html;
+    }
+
+    function abrirModal(id) {
+      carreraSelId = id;
+      var carrera = null;
+      for (var i = 0; i < CARRERAS.length; i++) {
+        if (CARRERAS[i].id === id) { carrera = CARRERAS[i]; break; }
+      }
+      document.getElementById('modal-carrera-nombre').textContent = carrera.icono + ' ' + carrera.titulo + ' · ' + carrera.duracion;
+
+      var usuario = JSON.parse(localStorage.getItem('centro_estudiantes_user') || 'null');
+      if (usuario) {
+        document.getElementById('form-nombre').value = usuario.nombre || '';
+        document.getElementById('form-email').value = usuario.email || '';
+        document.getElementById('form-dni').value = usuario.dni || '';
+      }
+      document.getElementById('modal').classList.add('on');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal').classList.remove('on');
+      carreraSelId = null;
+    }
+
+    function confirmarInscripcion() {
+      var nombre = document.getElementById('form-nombre').value.trim();
+      var dni = document.getElementById('form-dni').value.trim();
+      var email = document.getElementById('form-email').value.trim();
+      var tel = document.getElementById('form-tel').value.trim();
+
+      if (!nombre || !dni || !email) {
+        alert('Completa nombre, DNI y email para continuar');
+        return;
+      }
+
+      var lista = getInscriptos();
+      lista.push(carreraSelId);
+      localStorage.setItem('carreras_inscriptas', JSON.stringify(lista));
+
+      var carrera = null;
+      for (var i = 0; i < CARRERAS.length; i++) {
+        if (CARRERAS[i].id === carreraSelId) { carrera = CARRERAS[i]; break; }
+      }
+
+      cerrarModal();
+      document.getElementById('exito-texto').textContent = 'Tu solicitud de inscripcion a "' + carrera.titulo + '" fue registrada. El instituto se comunicara con vos a la brevedad para confirmar los datos.';
+      document.getElementById('modal-exito').classList.add('on');
+      renderCarreras();
+    }
+
+    function cerrarExito() {
+      document.getElementById('modal-exito').classList.remove('on');
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('centro_estudiantes_user');
+      window.location.href = '../pages/login.html';
+    }
+
+    renderCarreras();
+  </script>
+</body>
+</html>

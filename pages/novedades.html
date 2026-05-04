@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novedades - Centro de Estudiantes</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .filtros {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .filtro-btn {
+      padding: 8px 16px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .filtro-btn.activo, .filtro-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .novedad-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+      transition: transform 0.2s;
+    }
+    .novedad-card:hover { transform: translateX(4px); }
+    .novedad-card.destacada { border-left-color: var(--warning); }
+    .novedad-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .cat-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+    }
+    .novedad-fecha {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .novedad-titulo {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .novedad-contenido {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .estrella {
+      float: right;
+      font-size: 18px;
+    }
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .page-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="../index.html">Inicio</a>
+      <a href="novedades.html" class="active">Novedades</a>
+      <a href="calendario.html">Calendario</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="perfil.html">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">📰 Novedades</h1>
+    <p class="page-subtitle">Mantente al día con todo lo que pasa en el instituto</p>
+
+    <div class="filtros">
+      <button class="filtro-btn activo" onclick="filtrar(0, this)">🔍 Todas</button>
+      <button class="filtro-btn" onclick="filtrar(1, this)">📚 Académico</button>
+      <button class="filtro-btn" onclick="filtrar(2, this)">🎉 Social</button>
+      <button class="filtro-btn" onclick="filtrar(3, this)">🏛️ Institucional</button>
+      <button class="filtro-btn" onclick="filtrar(4, this)">⚠️ Urgente</button>
+      <button class="filtro-btn" onclick="filtrarDestacadas(this)">⭐ Destacadas</button>
+    </div>
+
+    <div id="lista-novedades">
+      <p style="color: var(--text-muted)">Cargando novedades...</p>
+    </div>
+  </div>
+
+  <script>
+    let todasLasNovedades = [];
+    let todasLasCategorias = [];
+
+    async function cargarNovedades() {
+      const response = await fetch('../api/novedades.json');
+      const data = await response.json();
+      todasLasNovedades = data.novedades;
+      todasLasCategorias = data.categorias;
+      renderNovedades(todasLasNovedades);
+    }
+
+    function renderNovedades(novedades) {
+      const lista = document.getElementById('lista-novedades');
+      if (novedades.length === 0) {
+        lista.innerHTML = '<p style="color:var(--text-muted)">No hay novedades para mostrar.</p>';
+        return;
+      }
+      const ordenadas = [...novedades].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+      lista.innerHTML = ordenadas.map(n => {
+        const cat = todasLasCategorias.find(c => c.id === n.categoria_id);
+        const fecha = new Date(n.fecha).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+        return `
+          <div class="novedad-card ${n.destacada ? 'destacada' : ''}">
+            ${n.destacada ? '<span class="estrella">⭐</span>' : ''}
+            <div class="novedad-meta">
+              <span class="cat-badge" style="background:${cat?.color || '#666'}">${cat?.icono || ''} ${cat?.nombre || 'General'}</span>
+              <span class="novedad-fecha">📅 ${fecha}</span>
+            </div>
+            <div class="novedad-titulo">${n.titulo}</div>
+            <div class="novedad-contenido">${n.contenido}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function filtrar(categoriaId, btn) {
+      document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      if (categoriaId === 0) {
+        renderNovedades(todasLasNovedades);
+      } else {
+        renderNovedades(todasLasNovedades.filter(n => n.categoria_id === categoriaId));
+      }
+    }
+
+    function filtrarDestacadas(btn) {
+      document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      renderNovedades(todasLasNovedades.filter(n => n.destacada));
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('centro_estudiantes_user');
+      window.location.href = '../pages/login.html';
+    }
+
+    cargarNovedades();
+  </script>
+</body>
+</html>

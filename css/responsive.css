@@ -1,0 +1,19 @@
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+
+  .hero { padding: 32px 20px; }
+  .hero h1 { font-size: 22px; }
+
+  .grid-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid-cards {
+    grid-template-columns: 1fr;
+  }
+
+  nav { padding: 0 16px; }
+  .container { padding: 20px 16px; }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Estudiantes Digital - Instituto N°57</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="index.html" class="active">Inicio</a>
+      <a href="pages/novedades.html">Novedades</a>
+      <a href="pages/calendario.html">Calendario</a>
+      <a href="pages/eventos.html">Eventos</a>
+      <a href="pages/perfil.html">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="window.location.href='pages/login.html'">
+      Cerrar sesión
+    </button>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="container">
+
+    <!-- BIENVENIDA -->
+    <div class="hero">
+      <h1>¡Bienvenido al Centro de Estudiantes! 👋</h1>
+      <p>Instituto N°57 — Tecnicatura Superior en Ciencia de Datos e IA</p>
+    </div>
+
+    <!-- TARJETAS PRINCIPALES -->
+    <div class="grid-cards">
+
+      <div class="card" onclick="window.location.href='pages/carreras.html'">
+        <div class="card-icon">📚</div>
+        <h3>Carreras</h3>
+        <p>Conocé e inscribite a las carreras del instituto</p>
+        <span class="badge" style="background:#9B59B6; color:white;">Ver carreras →</span>
+      </div>
+
+      <div class="card" onclick="window.location.href='pages/novedades.html'">
+        <div class="card-icon">📰</div>
+        <h3>Novedades</h3>
+        <p>Enterate de todo lo que pasa en el instituto</p>
+        <span class="badge" style="background:#1F4E79; color:white;">Ver novedades →</span>
+      </div>
+
+      <div class="card" onclick="window.location.href='pages/calendario.html'">
+        <div class="card-icon">📅</div>
+        <h3>Calendario</h3>
+        <p>Fechas importantes, parciales y entregas</p>
+        <span class="badge" style="background:#70AD47; color:white;">Ver calendario →</span>
+      </div>
+
+      <div class="card" onclick="window.location.href='pages/eventos.html'">
+        <div class="card-icon">🎉</div>
+        <h3>Eventos</h3>
+        <p>Inscribite a los próximos eventos</p>
+        <span class="badge" style="background:#FFC000; color:#333;">Ver eventos →</span>
+      </div>
+
+      <div class="card" onclick="window.location.href='pages/perfil.html'">
+        <div class="card-icon">👤</div>
+        <h3>Mi Perfil</h3>
+        <p>Tu información y configuración</p>
+        <span class="badge" style="background:#2E75B6; color:white;">Ver perfil →</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

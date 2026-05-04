@@ -1,0 +1,69 @@
+{
+  "eventos": [
+    {
+      "id": 1,
+      "titulo": "Hackathon de Programación",
+      "descripcion": "Competencia de programación de 8 horas. Formá tu equipo de hasta 3 personas y resolvé desafíos reales.",
+      "fecha": "2025-06-15",
+      "hora": "09:00",
+      "lugar": "Aula Magna",
+      "cupo_total": 30,
+      "inscriptos": 18,
+      "estado": "abierto",
+      "categoria": "Académico",
+      "color": "#1F4E79"
+    },
+    {
+      "id": 2,
+      "titulo": "Fiesta de Bienvenida",
+      "descripcion": "Celebramos el inicio del año con música, comida y juegos. ¡Todos son bienvenidos!",
+      "fecha": "2025-05-30",
+      "hora": "19:00",
+      "lugar": "Patio Central",
+      "cupo_total": 100,
+      "inscriptos": 100,
+      "estado": "completo",
+      "categoria": "Social",
+      "color": "#70AD47"
+    },
+    {
+      "id": 3,
+      "titulo": "Charla: Inteligencia Artificial hoy",
+      "descripcion": "Disertante invitado del sector tecnológico hablará sobre el impacto de la IA en el mercado laboral.",
+      "fecha": "2025-06-05",
+      "hora": "18:00",
+      "lugar": "Sala de Conferencias",
+      "cupo_total": 50,
+      "inscriptos": 32,
+      "estado": "abierto",
+      "categoria": "Académico",
+      "color": "#1F4E79"
+    },
+    {
+      "id": 4,
+      "titulo": "Torneo de Ajedrez",
+      "descripcion": "Torneo interno del instituto. Todos los niveles son bienvenidos.",
+      "fecha": "2025-06-20",
+      "hora": "14:00",
+      "lugar": "Biblioteca",
+      "cupo_total": 20,
+      "inscriptos": 8,
+      "estado": "abierto",
+      "categoria": "Social",
+      "color": "#70AD47"
+    },
+    {
+      "id": 5,
+      "titulo": "Exposición de Proyectos Finales",
+      "descripcion": "Los alumnos de último año presentan sus proyectos integradores ante docentes y empresas.",
+      "fecha": "2025-07-10",
+      "hora": "10:00",
+      "lugar": "Aula Magna",
+      "cupo_total": 80,
+      "inscriptos": 45,
+      "estado": "abierto",
+      "categoria": "Institucional",
+      "color": "#FFC000"
+    }
+  ]
+}

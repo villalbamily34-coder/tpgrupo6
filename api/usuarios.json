@@ -1,0 +1,31 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "dni": "12345678",
+      "nombre": "Juan Pérez",
+      "email": "juan@instituto.edu",
+      "password": "123456",
+      "perfil": "alumno",
+      "activo": true
+    },
+    {
+      "id": 2,
+      "dni": "87654321",
+      "nombre": "Prof. María García",
+      "email": "maria@instituto.edu",
+      "password": "docente123",
+      "perfil": "docente",
+      "activo": true
+    },
+    {
+      "id": 3,
+      "dni": "99887766",
+      "nombre": "Admin Sistema",
+      "email": "admin@instituto.edu",
+      "password": "admin123",
+      "perfil": "admin",
+      "activo": true
+    }
+  ]
+}

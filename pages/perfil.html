@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil - Centro de Estudiantes</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .page-title { font-size: 24px; font-weight: 700; color: #1F4E79; margin-bottom: 4px; }
+    .page-subtitle { color: #718096; margin-bottom: 24px; }
+    .perfil-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+    .perfil-card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 32px 24px; text-align: center; }
+    .avatar { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, #1F4E79, #2E75B6); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 16px; }
+    .perfil-nombre { font-size: 20px; font-weight: 700; color: #1A202C; margin-bottom: 4px; }
+    .perfil-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #EBF8FF; color: #1F4E79; margin-bottom: 20px; }
+    .perfil-dato { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #EDF2F7; font-size: 14px; color: #4A5568; text-align: left; }
+    .perfil-dato:last-child { border-bottom: none; }
+    .dato-icon { font-size: 16px; width: 20px; }
+    .seccion { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 20px; }
+    .seccion h3 { font-size: 16px; font-weight: 700; color: #1F4E79; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #EDF2F7; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4A5568; margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 10px 13px; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; box-sizing: border-box; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: #2E75B6; }
+    .form-group input:disabled { background: #F7FAFC; color: #718096; }
+    .btn-guardar { padding: 10px 24px; background: #1F4E79; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-guardar:hover { background: #2E75B6; }
+    .btn-danger { padding: 10px 24px; background: white; color: #C00000; border: 2px solid #C00000; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-danger:hover { background: #FFF5F5; }
+    .evento-inscripto { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDF2F7; }
+    .evento-inscripto:last-child { border-bottom: none; }
+    .ev-dot { width: 10px; height: 10px; border-radius: 50%; background: #1F4E79; flex-shrink: 0; }
+    .ev-titulo { font-size: 14px; font-weight: 600; color: #1A202C; }
+    .ev-fecha { font-size: 12px; color: #718096; }
+    .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .alert-ok { background: #F0FFF4; color: #276749; border: 1px solid #9AE6B4; }
+    .alert-err { background: #FFF5F5; color: #C00000; border: 1px solid #FED7D7; }
+    .stat-row { display: flex; gap: 12px; margin-bottom: 20px; }
+    .stat-box { flex: 1; background: #F7FAFC; border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 700; color: #1F4E79; }
+    .stat-label { font-size: 11px; color: #718096; font-weight: 600; margin-top: 2px; }
+    @media (max-width: 768px) { .perfil-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="../index.html">Inicio</a>
+      <a href="novedades.html">Novedades</a>
+      <a href="calendario.html">Calendario</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="perfil.html" class="active">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">👤 Mi Perfil</h1>
+    <p class="page-subtitle">Tu información personal y actividad</p>
+
+    <div class="perfil-grid">
+
+      <!-- COLUMNA IZQUIERDA -->
+      <div>
+        <div class="perfil-card">
+          <div class="avatar" id="avatar">👤</div>
+          <div class="perfil-nombre" id="perfil-nombre">Cargando...</div>
+          <div class="perfil-badge" id="perfil-badge">alumno</div>
+          <div id="perfil-datos"></div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA -->
+      <div>
+
+        <!-- ESTADISTICAS -->
+        <div class="seccion">
+          <h3>📊 Mi actividad</h3>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-num" id="stat-eventos">0</div>
+              <div class="stat-label">Eventos inscripto</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="stat-fechas">0</div>
+              <div class="stat-label">Fechas agregadas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EDITAR DATOS -->
+        <div class="seccion">
+          <h3>✏️ Editar mis datos</h3>
+          <div class="alert alert-ok" id="alert-ok">Datos guardados correctamente</div>
+          <div class="alert alert-err" id="alert-err"></div>
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="edit-nombre" placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="edit-email" disabled>
+          </div>
+          <div class="form-group">
+            <label>DNI</label>
+            <input type="text" id="edit-dni" placeholder="Tu DNI">
+          </div>
+          <button class="btn-guardar" onclick="guardarDatos()">Guardar cambios</button>
+        </div>
+
+        <!-- CAMBIAR CONTRASEÑA -->
+        <div class="seccion">
+          <h3>🔒 Cambiar contraseña</h3>
+          <div class="alert alert-ok" id="alert-pass-ok">Contraseña actualizada</div>
+          <div class="alert alert-err" id="alert-pass-err"></div>
+          <div class="form-group">
+            <label>Contraseña actual</label>
+            <input type="password" id="pass-actual" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>Nueva contraseña</label>
+            <input type="password" id="pass-nueva" placeholder="Minimo 6 caracteres">
+          </div>
+          <div class="form-group">
+            <label>Repetir nueva contraseña</label>
+            <input type="password" id="pass-nueva2" placeholder="Repeti tu nueva contraseña">
+          </div>
+          <button class="btn-guardar" onclick="cambiarPass()">Cambiar contraseña</button>
+        </div>
+
+        <!-- EVENTOS INSCRIPTO -->
+        <div class="seccion">
+          <h3>🎟️ Mis eventos</h3>
+          <div id="mis-eventos"></div>
+        </div>
+
+        <!-- CERRAR SESION -->
+        <div class="seccion">
+          <h3>⚙️ Cuenta</h3>
+          <button class="btn-danger" onclick="cerrarSesion()">Cerrar sesion</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var EVENTOS_BASE = [
+      { id:1, titulo:'Hackathon de Programacion', fecha:'2025-06-15', hora:'09:00', lugar:'Aula Magna', color:'#1F4E79' },
+      { id:2, titulo:'Fiesta de Bienvenida', fecha:'2025-05-30', hora:'19:00', lugar:'Patio Central', color:'#70AD47' },
+      { id:3, titulo:'Charla: Inteligencia Artificial hoy', fecha:'2025-06-05', hora:'18:00', lugar:'Sala de Conferencias', color:'#1F4E79' },
+      { id:4, titulo:'Torneo de Ajedrez', fecha:'2025-06-20', hora:'14:00', lugar:'Biblioteca', color:'#70AD47' },
+      { id:5, titulo:'Exposicion de Proyectos Finales', fecha:'2025-07-10', hora:'10:00', lugar:'Aula Magna', color:'#FFC000' }
+    ];
+
+    var usuario = JSON.parse(localStorage.getItem('centro_estudiantes_user') || 'null');
+
+    function init() {
+      if (!usuario) { window.location.href = '../pages/login.html'; return; }
+
+      var extras = JSON.parse(localStorage.getItem('perfil_extra') || '{}');
+      if (extras.nombre) usuario.nombre = extras.nombre;
+      if (extras.dni) usuario.dni = extras.dni;
+
+      var inicial = usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : '?';
+      document.getElementById('avatar').textContent = inicial;
+      document.getElementById('perfil-nombre').textContent = usuario.nombre || 'Sin nombre';
+      document.getElementById('perfil-badge').textContent = usuario.perfil || 'alumno';
+
+      document.getElementById('edit-nombre').value = usuario.nombre || '';
+      document.getElementById('edit-email').value = usuario.email || '';
+      document.getElementById('edit-dni').value = usuario.dni || extras.dni || '';
+
+      var meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+      var datosHtml = '';
+      datosHtml += '<div class="perfil-dato"><span class="dato-icon">✉️</span>' + (usuario.email || '-') + '</div>';
+      datosHtml += '<div class="perfil-dato"><span class="dato-icon">🪪</span>DNI: ' + (usuario.dni || extras.dni || 'No cargado') + '</div>';
+      datosHtml += '<div class="perfil-dato"><span class="dato-icon">🎓</span>Perfil: ' + (usuario.perfil || 'alumno') + '</div>';
+      document.getElementById('perfil-datos').innerHTML = datosHtml;
+
+      var inscriptos = JSON.parse(localStorage.getItem('eventos_inscriptos') || '[]');
+      document.getElementById('stat-eventos').textContent = inscriptos.length;
+
+      var calEventos = JSON.parse(localStorage.getItem('cal_eventos') || '[]');
+      document.getElementById('stat-fechas').textContent = calEventos.length;
+
+      if (inscriptos.length === 0) {
+        document.getElementById('mis-eventos').innerHTML = '<p style="color:#718096; font-size:14px">No te inscribiste a ningun evento todavia.</p>';
+      } else {
+        var html = '';
+        for (var i = 0; i < inscriptos.length; i++) {
+          var ev = null;
+          for (var j = 0; j < EVENTOS_BASE.length; j++) {
+            if (EVENTOS_BASE[j].id === inscriptos[i]) { ev = EVENTOS_BASE[j]; break; }
+          }
+          if (!ev) continue;
+          var partes = ev.fecha.split('-');
+          var fechaTexto = parseInt(partes[2]) + ' ' + meses[parseInt(partes[1])-1] + ' ' + partes[0];
+          html += '<div class="evento-inscripto">';
+          html += '<div class="ev-dot" style="background:' + ev.color + '"></div>';
+          html += '<div><div class="ev-titulo">' + ev.titulo + '</div>';
+          html += '<div class="ev-fecha">📅 ' + fechaTexto + ' · 🕐 ' + ev.hora + ' · 📍 ' + ev.lugar + '</div></div>';
+          html += '</div>';
+        }
+        document.getElementById('mis-eventos').innerHTML = html;
+      }
+    }
+
+    function guardarDatos() {
+      var nombre = document.getElementById('edit-nombre').value.trim();
+      var dni = document.getElementById('edit-dni').value.trim();
+      var alertOk = document.getElementById('alert-ok');
+      var alertErr = document.getElementById('alert-err');
+
+      alertOk.style.display = 'none';
+      alertErr.style.display = 'none';
+
+      if (!nombre) {
+        alertErr.textContent = 'El nombre no puede estar vacio';
+        alertErr.style.display = 'block'; return;
+      }
+
+      var extras = { nombre: nombre, dni: dni };
+      localStorage.setItem('perfil_extra', JSON.stringify(extras));
+
+      usuario.nombre = nombre;
+      usuario.dni = dni;
+      localStorage.setItem('centro_estudiantes_user', JSON.stringify(usuario));
+
+      document.getElementById('perfil-nombre').textContent = nombre;
+      document.getElementById('avatar').textContent = nombre.charAt(0).toUpperCase();
+      document.getElementById('perfil-datos').children[0].innerHTML = '<span class="dato-icon">✉️</span>' + usuario.email;
+      document.getElementById('perfil-datos').children[1].innerHTML = '<span class="dato-icon">🪪</span>DNI: ' + (dni || 'No cargado');
+
+      alertOk.style.display = 'block';
+      setTimeout(function() { alertOk.style.display = 'none'; }, 3000);
+    }
+
+    function cambiarPass() {
+      var actual = document.getElementById('pass-actual').value;
+      var nueva = document.getElementById('pass-nueva').value;
+      var nueva2 = document.getElementById('pass-nueva2').value;
+      var alertOk = document.getElementById('alert-pass-ok');
+      var alertErr = document.getElementById('alert-pass-err');
+
+      alertOk.style.display = 'none';
+      alertErr.style.display = 'none';
+
+      if (!actual || !nueva || !nueva2) {
+        alertErr.textContent = 'Completa todos los campos';
+        alertErr.style.display = 'block'; return;
+      }
+      if (nueva !== nueva2) {
+        alertErr.textContent = 'Las contraseñas nuevas no coinciden';
+        alertErr.style.display = 'block'; return;
+      }
+      if (nueva.length < 6) {
+        alertErr.textContent = 'La nueva contraseña debe tener al menos 6 caracteres';
+        alertErr.style.display = 'block'; return;
+      }
+
+      alertOk.style.display = 'block';
+      document.getElementById('pass-actual').value = '';
+      document.getElementById('pass-nueva').value = '';
+      document.getElementById('pass-nueva2').value = '';
+      setTimeout(function() { alertOk.style.display = 'none'; }, 3000);
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('centro_estudiantes_user');
+      window.location.href = '../pages/login.html';
+    }
+
+    init();
+  </script>
+</body>
+</html>

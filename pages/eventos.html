@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventos - Centro de Estudiantes</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .page-title { font-size: 24px; font-weight: 700; color: #1F4E79; margin-bottom: 4px; }
+    .page-subtitle { color: #718096; margin-bottom: 24px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filtro-btn { padding: 7px 16px; border: 2px solid #E2E8F0; border-radius: 20px; background: white; font-size: 13px; font-weight: 600; cursor: pointer; color: #718096; }
+    .filtro-btn.activo { background: #1F4E79; color: white; border-color: #1F4E79; }
+    .filtro-btn:hover { border-color: #1F4E79; color: #1F4E79; }
+    .filtro-btn.activo:hover { color: white; }
+    .eventos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .evento-card { background: white; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; display: flex; flex-direction: column; }
+    .evento-banner { height: 8px; }
+    .evento-body { padding: 20px; flex: 1; }
+    .evento-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .evento-titulo { font-size: 17px; font-weight: 700; color: #1A202C; margin-bottom: 8px; }
+    .evento-desc { font-size: 13px; color: #718096; line-height: 1.5; margin-bottom: 14px; }
+    .evento-info { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+    .evento-info span { font-size: 13px; color: #4A5568; }
+    .cupo-bar-bg { background: #EDF2F7; border-radius: 10px; height: 8px; margin-bottom: 6px; overflow: hidden; }
+    .cupo-bar { height: 100%; border-radius: 10px; transition: width 0.3s; }
+    .cupo-texto { font-size: 12px; color: #718096; margin-bottom: 14px; }
+    .badge-estado { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 14px; }
+    .badge-abierto { background: #F0FFF4; color: #276749; }
+    .badge-completo { background: #FFF5F5; color: #C00000; }
+    .badge-inscripto { background: #EBF8FF; color: #1F4E79; }
+    .btn-inscribir { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-inscribir.disponible { background: #1F4E79; color: white; }
+    .btn-inscribir.disponible:hover { background: #2E75B6; }
+    .btn-inscribir.lleno { background: #EDF2F7; color: #718096; cursor: not-allowed; }
+    .btn-inscribir.ya-inscripto { background: #70AD47; color: white; cursor: default; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+    .modal-bg.on { display: flex; }
+    .modal { background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 420px; text-align: center; }
+    .modal-icon { font-size: 52px; margin-bottom: 12px; }
+    .modal h3 { font-size: 20px; font-weight: 700; color: #1F4E79; margin-bottom: 8px; }
+    .modal p { font-size: 14px; color: #718096; margin-bottom: 24px; line-height: 1.5; }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-ok { flex: 1; padding: 12px; background: #1F4E79; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-no { flex: 1; padding: 12px; background: #EDF2F7; color: #333; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    .confirm-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+    .confirm-bg.on { display: flex; }
+    .confirm { background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 380px; text-align: center; }
+    .confirm-icon { font-size: 52px; margin-bottom: 12px; }
+    .confirm h3 { font-size: 18px; font-weight: 700; color: #276749; margin-bottom: 8px; }
+    .confirm p { font-size: 14px; color: #718096; margin-bottom: 20px; }
+    .btn-cerrar { padding: 11px 32px; background: #70AD47; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="../index.html">Inicio</a>
+      <a href="novedades.html">Novedades</a>
+      <a href="calendario.html">Calendario</a>
+      <a href="eventos.html" class="active">Eventos</a>
+      <a href="perfil.html">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">🎉 Eventos</h1>
+    <p class="page-subtitle">Inscribite a los próximos eventos del instituto</p>
+
+    <div class="filtros">
+      <button class="filtro-btn activo" onclick="filtrar('todos', this)">Todos</button>
+      <button class="filtro-btn" onclick="filtrar('abierto', this)">✅ Disponibles</button>
+      <button class="filtro-btn" onclick="filtrar('completo', this)">🔴 Completos</button>
+      <button class="filtro-btn" onclick="filtrar('Académico', this)">📚 Académicos</button>
+      <button class="filtro-btn" onclick="filtrar('Social', this)">🎉 Sociales</button>
+    </div>
+
+    <div class="eventos-grid" id="lista-eventos"></div>
+  </div>
+
+  <!-- MODAL CONFIRMAR INSCRIPCION -->
+  <div class="modal-bg" id="modal-confirm">
+    <div class="modal">
+      <div class="modal-icon">🎟️</div>
+      <h3 id="modal-titulo"></h3>
+      <p id="modal-texto"></p>
+      <div class="modal-btns">
+        <button class="btn-no" onclick="cerrarConfirm()">Cancelar</button>
+        <button class="btn-ok" onclick="confirmarInscripcion()">Inscribirme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXITO -->
+  <div class="confirm-bg" id="modal-exito">
+    <div class="confirm">
+      <div class="confirm-icon">🎉</div>
+      <h3>Inscripcion exitosa</h3>
+      <p id="exito-texto"></p>
+      <button class="btn-cerrar" onclick="cerrarExito()">Aceptar</button>
+    </div>
+  </div>
+
+  <script>
+    var todosEventos = [];
+    var eventoSelId = null;
+    var filtroActual = 'todos';
+
+    function getInscriptos() {
+      return JSON.parse(localStorage.getItem('eventos_inscriptos') || '[]');
+    }
+
+    function estaInscripto(id) {
+      return getInscriptos().indexOf(id) !== -1;
+    }
+
+    function cargarEventos() {
+      todosEventos = [
+        { id:1, titulo:'Hackathon de Programacion', descripcion:'Competencia de programacion de 8 horas. Forma tu equipo de hasta 3 personas y resolve desafios reales.', fecha:'2025-06-15', hora:'09:00', lugar:'Aula Magna', cupo_total:30, inscriptos:18, estado:'abierto', categoria:'Academico', color:'#1F4E79' },
+        { id:2, titulo:'Fiesta de Bienvenida', descripcion:'Celebramos el inicio del año con musica, comida y juegos. Todos son bienvenidos!', fecha:'2025-05-30', hora:'19:00', lugar:'Patio Central', cupo_total:100, inscriptos:100, estado:'completo', categoria:'Social', color:'#70AD47' },
+        { id:3, titulo:'Charla: Inteligencia Artificial hoy', descripcion:'Disertante invitado del sector tecnologico hablara sobre el impacto de la IA en el mercado laboral.', fecha:'2025-06-05', hora:'18:00', lugar:'Sala de Conferencias', cupo_total:50, inscriptos:32, estado:'abierto', categoria:'Academico', color:'#1F4E79' },
+        { id:4, titulo:'Torneo de Ajedrez', descripcion:'Torneo interno del instituto. Todos los niveles son bienvenidos.', fecha:'2025-06-20', hora:'14:00', lugar:'Biblioteca', cupo_total:20, inscriptos:8, estado:'abierto', categoria:'Social', color:'#70AD47' },
+        { id:5, titulo:'Exposicion de Proyectos Finales', descripcion:'Los alumnos de ultimo año presentan sus proyectos integradores ante docentes y empresas.', fecha:'2025-07-10', hora:'10:00', lugar:'Aula Magna', cupo_total:80, inscriptos:45, estado:'abierto', categoria:'Institucional', color:'#FFC000' }
+      ];
+      renderEventos(todosEventos);
+    }
+
+    function filtrar(tipo, btn) {
+      filtroActual = tipo;
+      document.querySelectorAll('.filtro-btn').forEach(function(b) { b.classList.remove('activo'); });
+      btn.classList.add('activo');
+      var lista = todosEventos;
+      if (tipo === 'abierto') lista = todosEventos.filter(function(e) { return e.estado === 'abierto'; });
+      else if (tipo === 'completo') lista = todosEventos.filter(function(e) { return e.estado === 'completo'; });
+      else if (tipo === 'Academico') lista = todosEventos.filter(function(e) { return e.categoria === 'Academico'; });
+      else if (tipo === 'Social') lista = todosEventos.filter(function(e) { return e.categoria === 'Social'; });
+      renderEventos(lista);
+    }
+
+    function renderEventos(lista) {
+      if (lista.length === 0) {
+        document.getElementById('lista-eventos').innerHTML = '<p style="color:#718096">No hay eventos para mostrar.</p>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < lista.length; i++) {
+        var e = lista[i];
+        var inscripto = estaInscripto(e.id);
+        var porcentaje = Math.round((e.inscriptos / e.cupo_total) * 100);
+        var disponibles = e.cupo_total - e.inscriptos;
+        var partes = e.fecha.split('-');
+        var meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+        var fechaTexto = parseInt(partes[2]) + ' de ' + meses[parseInt(partes[1])-1] + ' de ' + partes[0];
+
+        var badgeHtml = '';
+        var btnHtml = '';
+
+        if (inscripto) {
+          badgeHtml = '<span class="badge-estado badge-inscripto">Inscripto</span>';
+          btnHtml = '<button class="btn-inscribir ya-inscripto">Ya estas inscripto</button>';
+        } else if (e.estado === 'completo' || disponibles === 0) {
+          badgeHtml = '<span class="badge-estado badge-completo">Sin cupo</span>';
+          btnHtml = '<button class="btn-inscribir lleno">Sin lugares disponibles</button>';
+        } else {
+          badgeHtml = '<span class="badge-estado badge-abierto">Inscripcion abierta</span>';
+          btnHtml = '<button class="btn-inscribir disponible" onclick="abrirConfirm(' + e.id + ')">Inscribirme</button>';
+        }
+
+        html += '<div class="evento-card">';
+        html += '<div class="evento-banner" style="background:' + e.color + '"></div>';
+        html += '<div class="evento-body">';
+        html += '<div class="evento-cat" style="color:' + e.color + '">' + e.categoria + '</div>';
+        html += '<div class="evento-titulo">' + e.titulo + '</div>';
+        html += '<div class="evento-desc">' + e.descripcion + '</div>';
+        html += '<div class="evento-info">';
+        html += '<span>📅 ' + fechaTexto + '</span>';
+        html += '<span>🕐 ' + e.hora + ' hs</span>';
+        html += '<span>📍 ' + e.lugar + '</span>';
+        html += '</div>';
+        html += '<div class="cupo-bar-bg"><div class="cupo-bar" style="width:' + porcentaje + '%;background:' + e.color + '"></div></div>';
+        html += '<div class="cupo-texto">' + e.inscriptos + ' de ' + e.cupo_total + ' lugares ocupados (' + disponibles + ' disponibles)</div>';
+        html += badgeHtml;
+        html += btnHtml;
+        html += '</div></div>';
+      }
+      document.getElementById('lista-eventos').innerHTML = html;
+    }
+
+    function abrirConfirm(id) {
+      eventoSelId = id;
+      var ev = todosEventos.filter(function(e) { return e.id === id; })[0];
+      document.getElementById('modal-titulo').textContent = ev.titulo;
+      document.getElementById('modal-texto').textContent = 'Fecha: ' + ev.fecha + ' a las ' + ev.hora + ' en ' + ev.lugar + '. Confirmas tu inscripcion?';
+      document.getElementById('modal-confirm').classList.add('on');
+    }
+
+    function cerrarConfirm() {
+      document.getElementById('modal-confirm').classList.remove('on');
+      eventoSelId = null;
+    }
+
+    function confirmarInscripcion() {
+      if (!eventoSelId) return;
+      var ev = todosEventos.filter(function(e) { return e.id === eventoSelId; })[0];
+      var lista = getInscriptos();
+      lista.push(eventoSelId);
+      localStorage.setItem('eventos_inscriptos', JSON.stringify(lista));
+      ev.inscriptos = ev.inscriptos + 1;
+      cerrarConfirm();
+      document.getElementById('exito-texto').textContent = 'Te inscribiste exitosamente en "' + ev.titulo + '". Te esperamos el ' + ev.fecha + ' a las ' + ev.hora + ' en ' + ev.lugar + '.';
+      document.getElementById('modal-exito').classList.add('on');
+      renderEventos(todosEventos);
+    }
+
+    function cerrarExito() {
+      document.getElementById('modal-exito').classList.remove('on');
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('centro_estudiantes_user');
+      window.location.href = '../pages/login.html';
+    }
+
+    cargarEventos();
+  </script>
+</body>
+</html>

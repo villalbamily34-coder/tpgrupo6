@@ -1,0 +1,10 @@
+{
+  "fechas": [
+    { "id": 1, "titulo": "Parcial Técnicas de Programación", "fecha": "2025-05-10", "tipo": "parcial", "color": "#C00000" },
+    { "id": 2, "titulo": "Entrega TP Integrador", "fecha": "2025-05-20", "tipo": "entrega", "color": "#1F4E79" },
+    { "id": 3, "titulo": "Feriado Nacional", "fecha": "2025-05-25", "tipo": "feriado", "color": "#FFC000" },
+    { "id": 4, "titulo": "Recuperatorio Estadística", "fecha": "2025-05-28", "tipo": "parcial", "color": "#C00000" },
+    { "id": 5, "titulo": "Inscripción 2do cuatrimestre", "fecha": "2025-07-15", "tipo": "institucional", "color": "#70AD47" },
+    { "id": 6, "titulo": "Inicio 2do cuatrimestre", "fecha": "2025-08-04", "tipo": "institucional", "color": "#70AD47" }
+  ]
+}

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario - Centro de Estudiantes</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .page-title { font-size: 24px; font-weight: 700; color: #1F4E79; margin-bottom: 4px; }
+    .page-subtitle { color: #718096; margin-bottom: 24px; }
+    .cal-wrapper { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 28px; }
+    .cal-header { background: #1F4E79; color: white; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .cal-header h2 { font-size: 20px; font-weight: 700; min-width: 220px; text-align: center; }
+    .cal-nav-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+    .cal-nav-btn:hover { background: rgba(255,255,255,0.4); }
+    .anio-select { background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 12px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .anio-select option { color: #333; background: white; }
+    .meses-row { display: flex; overflow-x: auto; background: #f0f4f8; padding: 10px 14px; gap: 6px; }
+    .mes-btn { padding: 6px 13px; border: 2px solid transparent; border-radius: 20px; background: white; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; color: #718096; }
+    .mes-btn.activo { background: #1F4E79; color: white; border-color: #1F4E79; }
+    .mes-btn:hover { border-color: #1F4E79; color: #1F4E79; }
+    .cal-nombres { display: grid; grid-template-columns: repeat(7, 1fr); background: #f7fafc; border-bottom: 1px solid #E2E8F0; }
+    .cal-nombre { text-align: center; padding: 10px; font-size: 12px; font-weight: 700; color: #718096; }
+    .cal-nombre.rojo { color: #C00000; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .dia { min-height: 88px; padding: 6px; border: 1px solid #EDF2F7; cursor: pointer; }
+    .dia:hover { background: #EBF4FF; }
+    .dia.vacio { background: #fafafa; pointer-events: none; }
+    .dia.hoy { background: #EBF8FF; }
+    .dia.finde { background: #fffaf0; }
+    .dia-num { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .dia.hoy .dia-num { background: #1F4E79; color: white; }
+    .dia.finde .dia-num { color: #C00000; }
+    .evento-chip { font-size: 10px; font-weight: 600; color: white; padding: 2px 5px; border-radius: 4px; margin-bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .leyenda { display: flex; gap: 14px; flex-wrap: wrap; padding: 14px 20px; background: #f7fafc; border-top: 1px solid #E2E8F0; }
+    .ley-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #718096; }
+    .ley-dot { width: 11px; height: 11px; border-radius: 3px; }
+    .proximas h3 { font-size: 18px; font-weight: 700; color: #1F4E79; margin-bottom: 14px; }
+    .prox-card { background: white; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 14px; }
+    .prox-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .prox-titulo { font-weight: 600; font-size: 14px; }
+    .prox-fecha { font-size: 12px; color: #718096; }
+    .prox-del { background: none; border: none; cursor: pointer; font-size: 15px; opacity: 0.4; margin-left: auto; }
+    .prox-del:hover { opacity: 1; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+    .modal-bg.on { display: flex; }
+    .modal { background: white; border-radius: 16px; padding: 30px; width: 90%; max-width: 400px; }
+    .modal h3 { font-size: 17px; font-weight: 700; color: #1F4E79; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: #718096; margin-bottom: 18px; }
+    .modal input { width: 100%; padding: 10px 13px; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; margin-bottom: 14px; box-sizing: border-box; }
+    .modal input:focus { border-color: #2E75B6; }
+    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .tipo-btn { padding: 9px; border: 2px solid #E2E8F0; border-radius: 9px; background: white; cursor: pointer; font-size: 12px; font-weight: 600; text-align: center; }
+    .tipo-btn.on { color: white; }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-ok { flex: 1; padding: 11px; background: #1F4E79; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-no { flex: 1; padding: 11px; background: #EDF2F7; color: #333; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-logo">🎓 Centro de Estudiantes</span>
+    <div class="nav-links">
+      <a href="../index.html">Inicio</a>
+      <a href="novedades.html">Novedades</a>
+      <a href="calendario.html" class="active">Calendario</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="perfil.html">Mi Perfil</a>
+    </div>
+    <button class="btn btn-accent" onclick="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">📅 Calendario Académico</h1>
+    <p class="page-subtitle">Hacé clic en cualquier día para agregar una fecha</p>
+
+    <div class="cal-wrapper">
+      <div class="cal-header">
+        <button class="cal-nav-btn" onclick="cambiarMes(-1)">‹</button>
+        <h2 id="titulo-mes"></h2>
+        <button class="cal-nav-btn" onclick="cambiarMes(1)">›</button>
+      </div>
+
+      <div class="meses-row" id="fila-meses"></div>
+
+      <div style="padding: 10px 14px; background: #f0f4f8; border-bottom: 1px solid #E2E8F0; display:flex; align-items:center; gap:8px;">
+        <span style="font-size:13px; font-weight:600; color:#718096;">Año:</span>
+        <select class="anio-select" id="sel-anio" onchange="cambiarAnio(this.value)" style="background:#1F4E79;"></select>
+      </div>
+
+      <div class="cal-nombres">
+        <div class="cal-nombre rojo">Dom</div>
+        <div class="cal-nombre">Lun</div>
+        <div class="cal-nombre">Mar</div>
+        <div class="cal-nombre">Mié</div>
+        <div class="cal-nombre">Jue</div>
+        <div class="cal-nombre">Vie</div>
+        <div class="cal-nombre rojo">Sáb</div>
+      </div>
+
+      <div class="cal-grid" id="grilla"></div>
+
+      <div class="leyenda">
+        <div class="ley-item"><div class="ley-dot" style="background:#C00000"></div>Parcial/Final</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#1F4E79"></div>Entrega TP</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#FFC000"></div>Feriado</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#70AD47"></div>Institucional</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#9B59B6"></div>Social</div>
+      </div>
+    </div>
+
+    <div class="proximas">
+      <h3>📌 Próximas fechas</h3>
+      <div id="lista-proximas"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3>Agregar fecha</h3>
+      <p class="modal-sub" id="modal-sub"></p>
+      <input type="text" id="modal-input" placeholder="Ej: Parcial de Matemáticas">
+      <div class="tipo-grid">
+        <button class="tipo-btn" id="tp1" onclick="selTipo('parcial','#C00000','tp1')">🔴 Parcial/Final</button>
+        <button class="tipo-btn" id="tp2" onclick="selTipo('entrega','#1F4E79','tp2')">📘 Entrega TP</button>
+        <button class="tipo-btn" id="tp3" onclick="selTipo('feriado','#FFC000','tp3')">🟡 Feriado</button>
+        <button class="tipo-btn" id="tp4" onclick="selTipo('institucional','#70AD47','tp4')">🟢 Institucional</button>
+        <button class="tipo-btn" id="tp5" onclick="selTipo('social','#9B59B6','tp5')">🟣 Social</button>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-no" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-ok" onclick="guardar()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var hoy = new Date();
+    var mesActual = hoy.getMonth();
+    var anioActual = hoy.getFullYear();
+    var fechaSel = '';
+    var tipoSel = { tipo: 'parcial', color: '#C00000' };
+
+    var BASE = [
+      { id:'b1', titulo:'Parcial Tecnicas de Programacion', fecha:'2025-05-10', color:'#C00000' },
+      { id:'b2', titulo:'Entrega TP Integrador', fecha:'2025-05-20', color:'#1F4E79' },
+      { id:'b3', titulo:'Feriado Nacional', fecha:'2025-05-25', color:'#FFC000' },
+      { id:'b4', titulo:'Recuperatorio Estadistica', fecha:'2025-05-28', color:'#C00000' },
+      { id:'b5', titulo:'Inscripcion 2do cuatrimestre', fecha:'2025-07-15', color:'#70AD47' },
+      { id:'b6', titulo:'Inicio 2do cuatrimestre', fecha:'2025-08-04', color:'#70AD47' }
+    ];
+
+    function getExtra() {
+      return JSON.parse(localStorage.getItem('cal_eventos') || '[]');
+    }
+
+    function todos() {
+      return BASE.concat(getExtra());
+    }
+
+    function init() {
+      var sel = document.getElementById('sel-anio');
+      for (var a = 2024; a <= 2028; a++) {
+        var op = document.createElement('option');
+        op.value = a;
+        op.textContent = a;
+        if (a === anioActual) op.selected = true;
+        sel.appendChild(op);
+      }
+      dibujarMeses();
+      dibujarCal();
+      dibujarProximas();
+    }
+
+    function dibujarMeses() {
+      var html = '';
+      for (var i = 0; i < 12; i++) {
+        var cls = i === mesActual ? 'mes-btn activo' : 'mes-btn';
+        html += '<button class="' + cls + '" onclick="irMes(' + i + ')">' + MESES[i] + '</button>';
+      }
+      document.getElementById('fila-meses').innerHTML = html;
+    }
+
+    function irMes(m) {
+      mesActual = m;
+      dibujarMeses();
+      dibujarCal();
+    }
+
+    function cambiarMes(dir) {
+      mesActual = mesActual + dir;
+      if (mesActual > 11) { mesActual = 0; anioActual = anioActual + 1; }
+      if (mesActual < 0)  { mesActual = 11; anioActual = anioActual - 1; }
+      document.getElementById('sel-anio').value = anioActual;
+      dibujarMeses();
+      dibujarCal();
+    }
+
+    function cambiarAnio(v) {
+      anioActual = parseInt(v);
+      dibujarCal();
+    }
+
+    function dibujarCal() {
+      document.getElementById('titulo-mes').textContent = MESES[mesActual] + ' ' + anioActual;
+      var primerDia = new Date(anioActual, mesActual, 1).getDay();
+      var totalDias = new Date(anioActual, mesActual + 1, 0).getDate();
+      var html = '';
+
+      for (var v = 0; v < primerDia; v++) {
+        html += '<div class="dia vacio"></div>';
+      }
+
+      for (var d = 1; d <= totalDias; d++) {
+        var mm = String(mesActual + 1);
+        if (mm.length === 1) mm = '0' + mm;
+        var dd = String(d);
+        if (dd.length === 1) dd = '0' + dd;
+        var fecha = anioActual + '-' + mm + '-' + dd;
+
+        var esHoy = (d === hoy.getDate() && mesActual === hoy.getMonth() && anioActual === hoy.getFullYear());
+        var dow = new Date(anioActual, mesActual, d).getDay();
+        var esFinde = (dow === 0 || dow === 6);
+
+        var cls = 'dia';
+        if (esHoy) cls += ' hoy';
+        if (esFinde) cls += ' finde';
+
+        var evs = todos().filter(function(e) { return e.fecha === fecha; });
+        var chips = '';
+        for (var k = 0; k < evs.length; k++) {
+          chips += '<div class="evento-chip" style="background:' + evs[k].color + '" title="' + evs[k].titulo + '">' + evs[k].titulo + '</div>';
+        }
+
+        html += '<div class="' + cls + '" onclick="abrirModal(\'' + fecha + '\',' + d + ')">';
+        html += '<div class="dia-num">' + d + '</div>';
+        html += chips;
+        html += '</div>';
+      }
+
+      document.getElementById('grilla').innerHTML = html;
+    }
+
+    function abrirModal(fecha, dia) {
+      fechaSel = fecha;
+      var partes = fecha.split('-');
+      document.getElementById('modal-sub').textContent = dia + ' de ' + MESES[parseInt(partes[1]) - 1] + ' de ' + partes[0];
+      document.getElementById('modal-input').value = '';
+      var btns = document.querySelectorAll('.tipo-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('on');
+        btns[i].style.background = 'white';
+        btns[i].style.color = '#333';
+      }
+      document.getElementById('modal').classList.add('on');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal').classList.remove('on');
+    }
+
+    function selTipo(tipo, color, id) {
+      tipoSel = { tipo: tipo, color: color };
+      var btns = document.querySelectorAll('.tipo-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('on');
+        btns[i].style.background = 'white';
+        btns[i].style.color = '#333';
+      }
+      var btn = document.getElementById(id);
+      btn.classList.add('on');
+      btn.style.background = color;
+      btn.style.color = 'white';
+    }
+
+    function guardar() {
+      var titulo = document.getElementById('modal-input').value.trim();
+      if (!titulo) { alert('Escribi un titulo para la fecha'); return; }
+      var lista = getExtra();
+      lista.push({ id: 'u' + Date.now(), titulo: titulo, fecha: fechaSel, color: tipoSel.color });
+      localStorage.setItem('cal_eventos', JSON.stringify(lista));
+      cerrarModal();
+      dibujarCal();
+      dibujarProximas();
+    }
+
+    function eliminar(id) {
+      var lista = getExtra().filter(function(e) { return e.id !== id; });
+      localStorage.setItem('cal_eventos', JSON.stringify(lista));
+      dibujarCal();
+      dibujarProximas();
+    }
+
+    function dibujarProximas() {
+      var hoyStr = hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
+      var prox = todos().filter(function(f) { return f.fecha >= hoyStr; });
+      prox.sort(function(a,b) { return a.fecha > b.fecha ? 1 : -1; });
+      prox = prox.slice(0, 6);
+
+      if (prox.length === 0) {
+        document.getElementById('lista-proximas').innerHTML = '<p style="color:#718096">No hay proximas fechas.</p>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < prox.length; i++) {
+        var f = prox[i];
+        var partes = f.fecha.split('-');
+        var fechaTexto = parseInt(partes[2]) + ' de ' + MESES[parseInt(partes[1])-1] + ' de ' + partes[0];
+        var esUser = f.id.indexOf('u') === 0;
+        html += '<div class="prox-card">';
+        html += '<div class="prox-dot" style="background:' + f.color + '"></div>';
+        html += '<div><div class="prox-titulo">' + f.titulo + '</div>';
+        html += '<div class="prox-fecha">' + fechaTexto + '</div></div>';
+        if (esUser) {
+          html += '<button class="prox-del" onclick="eliminar(\'' + f.id + '\')">🗑️</button>';
+        }
+        html += '</div>';
+      }
+      document.getElementById('lista-proximas').innerHTML = html;
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('centro_estudiantes_user');
+      window.location.href = '../pages/login.html';
+    }
+
+    document.getElementById('modal').addEventListener('click', function(e) {
+      if (e.target === this) cerrarModal();
+    });
+
+    init();
+  </script>
+</body>
+</html>
